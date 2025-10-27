@@ -13,7 +13,7 @@ Framework-agnostic dev server for Go web frameworks (like Vite for JavaScript).
 ## Installation
 
 ```bash
-go get github.com/cameron-webmatter/orbit
+go get github.com/withgalaxy/orbit
 ```
 
 ## Quick Start
@@ -23,8 +23,8 @@ package main
 
 import (
     "log"
-    "github.com/cameron-webmatter/orbit/config"
-    "github.com/cameron-webmatter/orbit/devserver"
+    "github.com/withgalaxy/orbit/config"
+    "github.com/withgalaxy/orbit/devserver"
 )
 
 func main() {
