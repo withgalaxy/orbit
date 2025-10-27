@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cameron-webmatter/orbit/config"
+	"github.com/withgalaxy/orbit/config"
 )
 
 func TestNew(t *testing.T) {

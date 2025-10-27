@@ -1,4 +1,4 @@
-module github.com/cameron-webmatter/orbit
+module github.com/withgalaxy/orbit
 
 go 1.23
 

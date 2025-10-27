@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cameron-webmatter/orbit/config"
-	"github.com/cameron-webmatter/orbit/hmr"
-	"github.com/cameron-webmatter/orbit/plugin"
+	"github.com/withgalaxy/orbit/config"
+	"github.com/withgalaxy/orbit/hmr"
+	"github.com/withgalaxy/orbit/plugin"
 	"github.com/fsnotify/fsnotify"
 )
 
