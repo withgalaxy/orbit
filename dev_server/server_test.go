@@ -1,4 +1,4 @@
-package devserver
+package dev_server
 
 import (
 	"net/http"
