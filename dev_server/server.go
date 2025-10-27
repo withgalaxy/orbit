@@ -64,13 +64,17 @@ func (s *Server) setupRoutes() {
 }
 
 func (s *Server) handleRequest(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" && !strings.HasPrefix(r.URL.Path, "/"+s.Config.Base) {
-		s.serveStatic(w, r)
-		return
-	}
+	handler := s.Plugins.Apply(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" && !strings.HasPrefix(r.URL.Path, "/"+s.Config.Base) {
+			s.serveStatic(w, r)
+			return
+		}
 
-	w.WriteHeader(http.StatusNotFound)
-	w.Write([]byte("404 - Not Found"))
+		w.WriteHeader(http.StatusNotFound)
+		w.Write([]byte("404 - Not Found"))
+	}))
+
+	handler.ServeHTTP(w, r)
 }
 
 func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) {
@@ -102,12 +106,10 @@ func (s *Server) Start() error {
 		}
 	}
 
-	handler := s.Plugins.Apply(s.mux)
-
 	addr := fmt.Sprintf("%s:%d", s.Config.Server.Host, s.Config.Server.Port)
 	s.server = &http.Server{
 		Addr:    addr,
-		Handler: handler,
+		Handler: s.mux,
 	}
 
 	log.Printf("🚀 Dev server running at http://%s\n", addr)
