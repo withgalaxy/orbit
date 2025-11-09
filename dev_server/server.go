@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fsnotify/fsnotify"
 	"github.com/withgalaxy/orbit/config"
 	"github.com/withgalaxy/orbit/hmr"
 	"github.com/withgalaxy/orbit/plugin"
-	"github.com/fsnotify/fsnotify"
 )
 
 type Server struct {
@@ -53,6 +53,20 @@ func New(cfg *config.Config) (*Server, error) {
 	return s, nil
 }
 
+func (s *Server) serveHMRClient(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/javascript")
+	w.Write([]byte(`// HMR Client
+(function() {
+  const socket = new WebSocket('ws://' + location.host + '/__hmr');
+  socket.addEventListener('message', (event) => {
+    const data = JSON.parse(event.data);
+    if (data.type === 'reload') {
+      location.reload();
+    }
+  });
+})();`))
+}
+
 func (s *Server) setupRoutes() {
 	hmrPath := s.Config.HMR.Path
 	if hmrPath == "" {
@@ -60,6 +74,7 @@ func (s *Server) setupRoutes() {
 	}
 
 	s.mux.HandleFunc(hmrPath, s.HMR.HandleWebSocket)
+	s.mux.HandleFunc("/__hmr/client.js", s.serveHMRClient)
 	s.mux.HandleFunc("/", s.handleRequest)
 }
 
@@ -78,6 +93,14 @@ func (s *Server) handleRequest(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) {
+	// Try .galaxy first for built assets (wasm_exec.js, _assets, etc)
+	galaxyPath := filepath.Join(".galaxy", "server", r.URL.Path)
+	if info, err := os.Stat(galaxyPath); err == nil && !info.IsDir() {
+		http.ServeFile(w, r, galaxyPath)
+		return
+	}
+
+	// Fall back to public directory
 	publicDir := s.Config.PublicDir
 	if publicDir == "" {
 		publicDir = "public"
